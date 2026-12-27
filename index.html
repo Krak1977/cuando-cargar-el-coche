@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0b3d2e">
+<title>¿Cuándo cargo el coche? · Precio de la luz</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; background: #f2f7f4; color: #14352a; min-height: 100vh; }
+  .wrap { max-width: 640px; margin: 0 auto; padding: 20px 16px 60px; }
+  header { text-align: center; margin-bottom: 16px; }
+  header .bolt { font-size: 44px; }
+  h1 { font-size: 30px; line-height: 1.15; }
+  .sub { color: #4a6b5c; font-size: 16px; margin-top: 4px; }
+  .date { font-size: 15px; color: #4a6b5c; margin-top: 6px; font-weight: 600; }
+  .verdict { border-radius: 24px; padding: 24px 20px; text-align: center; color: #fff; margin: 18px 0; box-shadow: 0 10px 28px rgba(0,0,0,.18); }
+  .verdict.green { background: linear-gradient(135deg, #16a34a, #15803d); }
+  .verdict.amber { background: linear-gradient(135deg, #d97706, #b45309); }
+  .verdict.red { background: linear-gradient(135deg, #dc2626, #991b1b); }
+  .verdict .big { font-size: 34px; font-weight: 800; line-height: 1.15; }
+  .verdict .now { font-size: 20px; margin-top: 10px; }
+  .verdict .now b { font-size: 30px; }
+  .verdict .tip { font-size: 16px; margin-top: 8px; opacity: .95; }
+  .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 16px 0; }
+  .card { background: #fff; border-radius: 18px; padding: 16px; box-shadow: 0 4px 14px rgba(0,0,0,.07); }
+  .card .label { font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: #4a6b5c; }
+  .card .hour { font-size: 26px; font-weight: 800; margin-top: 6px; }
+  .card .price { font-size: 22px; font-weight: 800; }
+  .card .price small { font-size: 14px; font-weight: 600; color: #4a6b5c; }
+  .card.cheap { border-top: 6px solid #16a34a; }
+  .card.expensive { border-top: 6px solid #dc2626; }
+  .card .save { font-size: 15px; margin-top: 6px; color: #15803d; font-weight: 700; }
+  h2 { font-size: 22px; margin: 26px 0 10px; }
+  .window { background: #fff; border-radius: 18px; padding: 16px; box-shadow: 0 4px 14px rgba(0,0,0,.07); margin-bottom: 12px; }
+  .window .w-title { font-size: 17px; font-weight: 800; }
+  .window .w-detail { font-size: 16px; margin-top: 4px; color: #334155; }
+  .window .w-price { font-size: 20px; font-weight: 800; margin-top: 4px; }
+  .window.good { border-left: 8px solid #16a34a; }
+  .window.bad { border-left: 8px solid #dc2626; }
+  .chart { display: flex; align-items: flex-end; gap: 3px; height: 150px; background: #fff; border-radius: 18px; padding: 16px 12px 8px; box-shadow: 0 4px 14px rgba(0,0,0,.07); }
+  .bar { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; }
+  .bar .fill { width: 100%; border-radius: 5px 5px 0 0; }
+  .bar .h { font-size: 10px; color: #64748b; margin-top: 4px; }
+  .bar.now .fill { outline: 3px solid #14352a; }
+  .legend { display: flex; gap: 14px; justify-content: center; font-size: 14px; color: #4a6b5c; margin-top: 8px; flex-wrap: wrap; }
+  .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; }
+  table { width: 100%; background: #fff; border-radius: 18px; overflow: hidden; box-shadow: 0 4px 14px rgba(0,0,0,.07); border-collapse: collapse; font-size: 16px; }
+  td, th { padding: 10px 14px; text-align: left; }
+  th { background: #e8f3ec; font-size: 14px; text-transform: uppercase; letter-spacing: 1px; color: #4a6b5c; }
+  tr:nth-child(even) td { background: #f8faf9; }
+  tr.now td { background: #dcfce7; font-weight: 800; }
+  td.price { text-align: right; font-weight: 700; }
+  .tag { display: inline-block; font-size: 12px; font-weight: 800; padding: 2px 8px; border-radius: 999px; color: #fff; margin-left: 6px; vertical-align: 2px; }
+  .tag.g { background: #16a34a; } .tag.r { background: #dc2626; } .tag.a { background: #d97706; }
+  .calc { background: #fff; border-radius: 18px; padding: 18px; box-shadow: 0 4px 14px rgba(0,0,0,.07); }
+  .calc label { display: block; font-size: 16px; font-weight: 700; margin: 12px 0 6px; }
+  .calc select, .calc input { width: 100%; padding: 12px; font-size: 17px; border: 2px solid #cbd5e1; border-radius: 12px; background: #fff; }
+  .calc .result { font-size: 18px; margin-top: 14px; line-height: 1.6; }
+  .calc .result b { font-size: 22px; }
+  .tabs { display: flex; gap: 8px; margin: 20px 0 4px; }
+  .tabs button { flex: 1; padding: 13px; font-size: 17px; font-weight: 800; border: none; border-radius: 14px; background: #dcebe1; color: #14352a; cursor: pointer; }
+  .tabs button.active { background: #14352a; color: #fff; }
+  .note { font-size: 14px; color: #64748b; text-align: center; margin-top: 24px; line-height: 1.5; }
+  .error { background: #fef2f2; border: 2px solid #fecaca; color: #991b1b; border-radius: 14px; padding: 14px; font-size: 15px; margin: 12px 0; text-align: center; display: none; }
+  .appliances { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+  .appliances .card { text-align: center; padding: 14px 8px; }
+  .appliances .emoji { font-size: 30px; }
+  .appliances .a-name { font-size: 15px; font-weight: 700; margin-top: 4px; }
+  .appliances .a-price { font-size: 15px; margin-top: 4px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="bolt">⚡</div>
+    <h1>¿Cuándo cargo el coche?</h1>
+    <p class="sub">El precio de la luz, hora a hora, para enchufar en el momento barato</p>
+    <p class="date" id="dateLine"></p>
+  </header>
+
+  <div class="tabs">
+    <button id="tabToday" class="active" onclick="showDay('today')">Hoy</button>
+    <button id="tabTomorrow" onclick="showDay('tomorrow')">Mañana</button>
+  </div>
+  <div class="error" id="errorBox"></div>
+
+  <div class="verdict green" id="verdict">
+    <div class="big" id="verdictTitle">Cargando precios…</div>
+    <div class="now" id="verdictNow"></div>
+    <div class="tip" id="verdictTip"></div>
+  </div>
+
+  <div class="cards">
+    <div class="card cheap">
+      <div class="label">🟢 Más barata</div>
+      <div class="hour" id="cheapHour">—</div>
+      <div class="price" id="cheapPrice">—</div>
+    </div>
+    <div class="card expensive">
+      <div class="label">🔴 Más cara</div>
+      <div class="hour" id="expHour">—</div>
+      <div class="price" id="expPrice">—</div>
+    </div>
+  </div>
+
+  <h2>⏱️ El mejor y el peor rato</h2>
+  <div class="window good">
+    <div class="w-title">✅ Mejor rato para cargar (3 horas seguidas)</div>
+    <div class="w-detail" id="bestWindow">—</div>
+    <div class="w-price" id="bestWindowPrice"></div>
+  </div>
+  <div class="window bad">
+    <div class="w-title">⛔ Peor rato para cargar (3 horas seguidas)</div>
+    <div class="w-detail" id="worstWindow">—</div>
+    <div class="w-price" id="worstWindowPrice"></div>
+  </div>
+
+  <h2>📊 Precio hora a hora</h2>
+  <div class="chart" id="chart"></div>
+  <div class="legend">
+    <span><i style="background:#16a34a"></i>Barata</span>
+    <span><i style="background:#eab308"></i>Normal</span>
+    <span><i style="background:#dc2626"></i>Cara</span>
+    <span><i style="background:#14352a"></i>Ahora</span>
+  </div>
+
+  <h2>🕐 Las 24 horas</h2>
+  <table>
+    <thead><tr><th>Hora</th><th style="text-align:right">Precio</th><th></th></tr></thead>
+    <tbody id="hoursBody"></tbody>
+  </table>
+
+  <h2>🧮 Calculadora: ¿cuánto me cuesta cargar?</h2>
+  <div class="calc">
+    <label for="charger">¿Cómo lo enchufas?</label>
+    <select id="charger" onchange="calc()">
+      <option value="2.3">Enchufe normal de casa (2,3 kW)</option>
+      <option value="3.7" selected>Cargador de pared (3,7 kW)</option>
+      <option value="7.4">Cargador de pared rápido (7,4 kW)</option>
+    </select>
+    <label for="kwh">¿Cuánta carga le quieres meter? (kWh)</label>
+    <input id="kwh" type="number" min="1" max="100" value="20" onchange="calc()" oninput="calc()">
+    <div class="result" id="calcResult"></div>
+  </div>
+
+  <h2>🏠 Y en casa, ¿cuánto cuesta?</h2>
+  <div class="appliances" id="appliances"></div>
+
+  <p class="note" id="sourceNote">Precios PVPC de Red Eléctrica (Península), con impuestos. Se actualizan solos cada día. Los precios de mañana salen sobre las 20:15.</p>
+</div>
+
+<script>
+const FALLBACK_DATE = "2026-12-27";
+const FALLBACK = [15.16, 15.02, 14.81, 13.68, 12.88, 12.72, 12.59, 12.29, 13.63, 12.45, 9.16, 6.12, 5.78, 6.07, 6.14, 7.52, 11.93, 15.44, 16.04, 16.42, 17.16, 17.75, 16.82, 14.92];
+const APPLIANCES = [
+  { emoji: "📱", name: "Cargar el móvil", kwh: 0.015 },
+  { emoji: "👕", name: "Una lavadora", kwh: 1.0 },
+  { emoji: "🍗", name: "El horno 1 h", kwh: 2.0 },
+];
+let data = { today: null, tomorrow: null };
+let currentDay = "today";
+let currentPrices = null;
+
+function fmtDate(d) {
+  return d.toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+}
+function hourLabel(h) { return String(h).padStart(2, "0") + ":00"; }
+function eur(v) { return v.toFixed(2).replace(".", ",") + " cént/kWh"; }
+
+async function fetchDay(dateStr) {
+  const url = "https://apidatos.ree.es/es/datos/mercados/precios-mercados-tiempo-real?start_date=" + dateStr + "T00:00&end_date=" + dateStr + "T23:00&time_trunc=hour";
+  const res = await fetch(url);
+  if (!res.ok) throw new Error("REE " + res.status);
+  const json = await res.json();
+  const group = (json.included || []).find(g => g.type === "PVPC");
+  if (!group) throw new Error("sin PVPC");
+  const vals = group.attributes.values.slice().sort((a, b) => a.datetime.localeCompare(b.datetime));
+  if (vals.length < 20) throw new Error("pocos valores");
+  return vals.map(v => Math.round(v.value / 10 * 100) / 100);
+}
+
+function dayStr(offset) {
+  const d = new Date();
+  d.setDate(d.getDate() + offset);
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+
+async function load() {
+  const todayStr = dayStr(0), tomorrowStr = dayStr(1);
+  try { data.today = await fetchDay(todayStr); }
+  catch (e) {
+    data.today = (todayStr === FALLBACK_DATE) ? FALLBACK.slice() : null;
+    if (!data.today) {
+      document.getElementById("errorBox").style.display = "block";
+      document.getElementById("errorBox").textContent = "No se han podido cargar los precios de hoy. Revisa la conexión a internet y recarga la página.";
+    }
+  }
+  try { data.tomorrow = await fetchDay(tomorrowStr); } catch (e) { data.tomorrow = null; }
+  render();
+}
+
+function bestWindow(prices, n) {
+  let best = null;
+  for (let i = 0; i + n <= 24; i++) {
+    const avg = prices.slice(i, i + n).reduce((a, b) => a + b, 0) / n;
+    if (!best || avg < best.avg) best = { start: i, avg };
+  }
+  return best;
+}
+function worstWindow(prices, n) {
+  let worst = null;
+  for (let i = 0; i + n <= 24; i++) {
+    const avg = prices.slice(i, i + n).reduce((a, b) => a + b, 0) / n;
+    if (!worst || avg > worst.avg) worst = { start: i, avg };
+  }
+  return worst;
+}
+
+function render() {
+  const prices = currentDay === "today" ? data.today : data.tomorrow;
+  const isToday = currentDay === "today";
+  const now = new Date();
+  const nowHour = now.getHours();
+  document.getElementById("tabToday").classList.toggle("active", isToday);
+  document.getElementById("tabTomorrow").classList.toggle("active", !isToday);
+  const d = new Date(); d.setDate(d.getDate() + (isToday ? 0 : 1));
+  document.getElementById("dateLine").textContent = fmtDate(d);
+  if (!prices) {
+    document.getElementById("verdictTitle").textContent = isToday ? "Hoy no hay precios todavía" : "Los precios de mañana aún no han salido";
+    document.getElementById("verdictNow").textContent = "";
+    document.getElementById("verdictTip").textContent = "Los precios de mañana salen sobre las 20:15. Vuelve esta noche.";
+    document.getElementById("verdict").className = "verdict amber";
+    ["cheapHour","cheapPrice","expHour","expPrice","bestWindow","bestWindowPrice","worstWindow","worstWindowPrice"].forEach(id => document.getElementById(id).textContent = "—");
+    document.getElementById("chart").innerHTML = "";
+    document.getElementById("hoursBody").innerHTML = "";
+    document.getElementById("appliances").innerHTML = "";
+    document.getElementById("calcResult").textContent = "";
+    return;
+  }
+  currentPrices = prices;
+  const minP = Math.min(...prices), maxP = Math.max(...prices);
+  const minH = prices.indexOf(minP), maxH = prices.indexOf(maxP);
+  const avg = prices.reduce((a, b) => a + b, 0) / 24;
+
+  // Veredicto
+  const v = document.getElementById("verdict");
+  if (isToday) {
+    const nowP = prices[nowHour];
+    document.getElementById("verdictNow").innerHTML = "Ahora, a las " + hourLabel(nowHour) + ": <b>" + eur(nowP) + "</b>";
+    if (nowP <= minP * 1.25) {
+      v.className = "verdict green";
+      document.getElementById("verdictTitle").textContent = "¡Enchufa ahora! ⚡";
+      document.getElementById("verdictTip").textContent = "Es de las horas más baratas del día. Aprovecha.";
+    } else if (nowP >= avg) {
+      v.className = "verdict red";
+      document.getElementById("verdictTitle").textContent = "Mejor espera ⏳";
+      document.getElementById("verdictTip").textContent = "Ahora está cara. Lo más barato es a las " + hourLabel(minH) + " (" + eur(minP) + ").";
+    } else {
+      v.className = "verdict amber";
+      document.getElementById("verdictTitle").textContent = "Se puede enchufar 🙂";
+      document.getElementById("verdictTip").textContent = "No es la hora más barata, pero tampoco la peor. La más barata es a las " + hourLabel(minH) + ".";
+    }
+  } else {
+    v.className = "verdict green";
+    document.getElementById("verdictTitle").textContent = "Precios de mañana 📅";
+    document.getElementById("verdictNow").innerHTML = "Lo más barato, a las <b>" + hourLabel(minH) + "</b>";
+    document.getElementById("verdictTip").textContent = "Lo más caro será a las " + hourLabel(maxH) + " (" + eur(maxP) + ").";
+  }
+
+  document.getElementById("cheapHour").textContent = hourLabel(minH) + " – " + hourLabel((minH + 1) % 24);
+  document.getElementById("cheapPrice").innerHTML = eur(minP);
+  document.getElementById("expHour").textContent = hourLabel(maxH) + " – " + hourLabel((maxH + 1) % 24);
+  document.getElementById("expPrice").innerHTML = eur(maxP);
+
+  const best = bestWindow(prices, 3), worst = worstWindow(prices, 3);
+  document.getElementById("bestWindow").textContent = "De " + hourLabel(best.start) + " a " + hourLabel((best.start + 3) % 24) + " (3 horas seguidas)";
+  document.getElementById("bestWindowPrice").textContent = "Media: " + eur(best.avg);
+  document.getElementById("worstWindow").textContent = "De " + hourLabel(worst.start) + " a " + hourLabel((worst.start + 3) % 24) + " (3 horas seguidas)";
+  document.getElementById("worstWindowPrice").textContent = "Media: " + eur(worst.avg);
+
+  // Gráfica
+  const chart = document.getElementById("chart");
+  chart.innerHTML = "";
+  prices.forEach((p, h) => {
+    const frac = p <= minP + (maxP - minP) / 3 ? "#16a34a" : (p >= minP + 2 * (maxP - minP) / 3 ? "#dc2626" : "#eab308");
+    const height = 12 + (p / maxP) * 78;
+    const div = document.createElement("div");
+    div.className = "bar" + (isToday && h === nowHour ? " now" : "");
+    div.innerHTML = '<div class="fill" style="height:' + height + '%;background:' + frac + '" title="' + hourLabel(h) + ': ' + eur(p) + '"></div><div class="h">' + String(h).padStart(2, "0") + '</div>';
+    chart.appendChild(div);
+  });
+
+  // Tabla
+  const body = document.getElementById("hoursBody");
+  body.innerHTML = "";
+  prices.forEach((p, h) => {
+    const tr = document.createElement("tr");
+    if (isToday && h === nowHour) tr.className = "now";
+    let tag = "";
+    if (h === minH) tag = '<span class="tag g">MÁS BARATA</span>';
+    else if (h === maxH) tag = '<span class="tag r">MÁS CARA</span>';
+    else if (isToday && h === nowHour) tag = '<span class="tag a">AHORA</span>';
+    tr.innerHTML = "<td>" + hourLabel(h) + " – " + hourLabel((h + 1) % 24) + tag + "</td><td class='price'>" + eur(p) + "</td><td></td>";
+    body.appendChild(tr);
+  });
+
+  // Electrodomésticos
+  const ap = document.getElementById("appliances");
+  ap.innerHTML = "";
+  APPLIANCES.forEach(a => {
+    const div = document.createElement("div");
+    div.className = "card";
+    div.innerHTML = '<div class="emoji">' + a.emoji + '</div><div class="a-name">' + a.name + '</div><div class="a-price">🟢 ' + (a.kwh * minP / 100).toFixed(2).replace(".", ",") + ' €<br>🔴 ' + (a.kwh * maxP / 100).toFixed(2).replace(".", ",") + ' €</div>';
+    ap.appendChild(div);
+  });
+
+  calc();
+}
+
+function calc() {
+  if (!currentPrices) return;
+  const kw = parseFloat(document.getElementById("charger").value);
+  const kwh = parseFloat(document.getElementById("kwh").value) || 0;
+  const minP = Math.min(...currentPrices), maxP = Math.max(...currentPrices);
+  const best = bestWindow(currentPrices, 3);
+  const hours = kwh / kw;
+  const costBest = kwh * best.avg / 100;
+  const costWorst = kwh * maxP / 100;
+  const costNow = currentDay === "today" ? kwh * currentPrices[new Date().getHours()] / 100 : null;
+  let html = "Cargar <b>" + kwh + " kWh</b> tarda unas <b>" + hours.toFixed(1).replace(".", ",") + " h</b> con este enchufe.<br>" +
+    "🟢 En el mejor rato: <b>" + costBest.toFixed(2).replace(".", ",") + " €</b><br>" +
+    "🔴 En la hora más cara: <b>" + costWorst.toFixed(2).replace(".", ",") + " €</b><br>" +
+    "💰 Te ahorras <b>" + (costWorst - costBest).toFixed(2).replace(".", ",") + " €</b> cargando en el mejor rato.";
+  if (costNow !== null) html += "<br>⚡ Si lo enchufas ahora: <b>" + costNow.toFixed(2).replace(".", ",") + " €</b>";
+  document.getElementById("calcResult").innerHTML = html;
+}
+
+function showDay(day) {
+  currentDay = day;
+  render();
+}
+
+load();
+</script>
+</body>
+</html>
