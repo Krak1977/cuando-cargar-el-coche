@@ -3,71 +3,82 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#0b3d2e">
+<meta name="theme-color" content="#7c3aed">
 <title>¿Cuándo cargo el coche? · Precio de la luz</title>
 <style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,800;1,600;1,800&family=Nunito:wght@400;600;700;800;900&display=swap');
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; background: #f2f7f4; color: #14352a; min-height: 100vh; }
-  .wrap { max-width: 640px; margin: 0 auto; padding: 20px 16px 60px; }
-  header { text-align: center; margin-bottom: 16px; }
-  header .bolt { font-size: 44px; }
-  h1 { font-size: 30px; line-height: 1.15; }
-  .sub { color: #4a6b5c; font-size: 16px; margin-top: 4px; }
-  .date { font-size: 15px; color: #4a6b5c; margin-top: 6px; font-weight: 600; }
-  .verdict { border-radius: 24px; padding: 24px 20px; text-align: center; color: #fff; margin: 18px 0; box-shadow: 0 10px 28px rgba(0,0,0,.18); }
-  .verdict.green { background: linear-gradient(135deg, #16a34a, #15803d); }
-  .verdict.amber { background: linear-gradient(135deg, #d97706, #b45309); }
-  .verdict.red { background: linear-gradient(135deg, #dc2626, #991b1b); }
-  .verdict .big { font-size: 34px; font-weight: 800; line-height: 1.15; }
-  .verdict .now { font-size: 20px; margin-top: 10px; }
-  .verdict .now b { font-size: 30px; }
-  .verdict .tip { font-size: 16px; margin-top: 8px; opacity: .95; }
-  .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 16px 0; }
-  .card { background: #fff; border-radius: 18px; padding: 16px; box-shadow: 0 4px 14px rgba(0,0,0,.07); }
-  .card .label { font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: #4a6b5c; }
-  .card .hour { font-size: 26px; font-weight: 800; margin-top: 6px; }
-  .card .price { font-size: 22px; font-weight: 800; }
-  .card .price small { font-size: 14px; font-weight: 600; color: #4a6b5c; }
-  .card.cheap { border-top: 6px solid #16a34a; }
-  .card.expensive { border-top: 6px solid #dc2626; }
-  .card .save { font-size: 15px; margin-top: 6px; color: #15803d; font-weight: 700; }
-  h2 { font-size: 22px; margin: 26px 0 10px; }
-  .window { background: #fff; border-radius: 18px; padding: 16px; box-shadow: 0 4px 14px rgba(0,0,0,.07); margin-bottom: 12px; }
-  .window .w-title { font-size: 17px; font-weight: 800; }
-  .window .w-detail { font-size: 16px; margin-top: 4px; color: #334155; }
-  .window .w-price { font-size: 20px; font-weight: 800; margin-top: 4px; }
-  .window.good { border-left: 8px solid #16a34a; }
-  .window.bad { border-left: 8px solid #dc2626; }
-  .chart { display: flex; align-items: flex-end; gap: 3px; height: 150px; background: #fff; border-radius: 18px; padding: 16px 12px 8px; box-shadow: 0 4px 14px rgba(0,0,0,.07); }
+  body { font-family: 'Nunito', system-ui, sans-serif; background: #f4f0ff; color: #2e1065; min-height: 100vh; }
+  .wrap { max-width: 620px; margin: 0 auto; padding: 28px 18px 70px; }
+  header { text-align: center; margin-bottom: 8px; }
+  header .bolt { font-size: 52px; filter: drop-shadow(0 6px 12px rgba(124,58,237,.35)); }
+  h1 { font-family: 'Playfair Display', Georgia, serif; font-style: italic; font-weight: 800; font-size: 38px; line-height: 1.1; background: linear-gradient(135deg, #7c3aed, #c026d3, #db2777); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+  .sub { color: #7e5bb5; font-size: 16px; margin-top: 8px; font-weight: 600; }
+  .date { font-size: 14px; color: #9b7ecf; margin-top: 6px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; }
+  .tabs { display: flex; gap: 10px; margin: 22px 0 16px; }
+  .tabs button { flex: 1; padding: 14px; font-family: 'Nunito', sans-serif; font-size: 17px; font-weight: 900; border: none; border-radius: 999px; background: #e9e2ff; color: #6b21a8; cursor: pointer; box-shadow: 0 3px 10px rgba(124,58,237,.12); transition: transform .15s; }
+  .tabs button:active { transform: scale(.97); }
+  .tabs button.active { background: linear-gradient(135deg, #7c3aed, #c026d3); color: #fff; box-shadow: 0 8px 20px rgba(124,58,237,.4); }
+  .verdict { border-radius: 28px; padding: 30px 22px; text-align: center; color: #fff; margin: 16px 0 20px; box-shadow: 0 16px 36px rgba(124,58,237,.35); position: relative; overflow: hidden; }
+  .verdict::after { content: "⚡"; position: absolute; right: 12px; top: -18px; font-size: 110px; opacity: .14; transform: rotate(18deg); }
+  .verdict.green { background: linear-gradient(135deg, #059669, #16a34a 55%, #84cc16); }
+  .verdict.amber { background: linear-gradient(135deg, #d97706, #f59e0b 60%, #fbbf24); }
+  .verdict.red { background: linear-gradient(135deg, #e11d48, #dc2626 60%, #f97316); }
+  .verdict .big { font-family: 'Playfair Display', Georgia, serif; font-style: italic; font-size: 38px; font-weight: 800; line-height: 1.1; text-shadow: 0 2px 10px rgba(0,0,0,.2); }
+  .verdict .now { font-size: 19px; margin-top: 12px; font-weight: 600; }
+  .verdict .now b { font-size: 32px; font-weight: 900; }
+  .verdict .tip { font-size: 16px; margin-top: 8px; opacity: .95; font-weight: 600; }
+  .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 18px 0; }
+  .card { background: #fff; border-radius: 22px; padding: 18px 16px; box-shadow: 0 8px 22px rgba(124,58,237,.12); position: relative; overflow: hidden; }
+  .card::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 6px; }
+  .card.cheap::before { background: linear-gradient(90deg, #16a34a, #84cc16); }
+  .card.expensive::before { background: linear-gradient(90deg, #e11d48, #f97316); }
+  .card .label { font-size: 13px; font-weight: 900; text-transform: uppercase; letter-spacing: 1.2px; color: #8b6cc9; }
+  .card .hour { font-family: 'Playfair Display', Georgia, serif; font-size: 27px; font-weight: 800; margin-top: 8px; color: #3b0764; }
+  .card .price { font-size: 24px; font-weight: 900; margin-top: 2px; }
+  .card.cheap .price { color: #15803d; }
+  .card.expensive .price { color: #be123c; }
+  .card .price small { font-size: 13px; font-weight: 700; color: #8b6cc9; }
+  h2 { font-family: 'Playfair Display', Georgia, serif; font-style: italic; font-size: 26px; margin: 30px 0 12px; color: #4c1d95; }
+  .window { background: #fff; border-radius: 22px; padding: 18px; box-shadow: 0 8px 22px rgba(124,58,237,.12); margin-bottom: 12px; position: relative; overflow: hidden; }
+  .window::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 7px; }
+  .window.good::before { background: linear-gradient(180deg, #16a34a, #84cc16); }
+  .window.bad::before { background: linear-gradient(180deg, #e11d48, #f97316); }
+  .window .w-title { font-size: 17px; font-weight: 900; color: #3b0764; }
+  .window .w-detail { font-size: 16px; margin-top: 5px; color: #5b4a78; font-weight: 600; }
+  .window .w-price { font-size: 21px; font-weight: 900; margin-top: 5px; color: #7c3aed; }
+  .chart { background: #fff; border-radius: 22px; padding: 18px 12px 8px; box-shadow: 0 8px 22px rgba(124,58,237,.12); }
+  .chart-bars { display: flex; align-items: flex-end; gap: 3px; height: 150px; }
   .bar { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; }
-  .bar .fill { width: 100%; border-radius: 5px 5px 0 0; }
-  .bar .h { font-size: 10px; color: #64748b; margin-top: 4px; }
-  .bar.now .fill { outline: 3px solid #14352a; }
-  .legend { display: flex; gap: 14px; justify-content: center; font-size: 14px; color: #4a6b5c; margin-top: 8px; flex-wrap: wrap; }
-  .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; }
-  table { width: 100%; background: #fff; border-radius: 18px; overflow: hidden; box-shadow: 0 4px 14px rgba(0,0,0,.07); border-collapse: collapse; font-size: 16px; }
-  td, th { padding: 10px 14px; text-align: left; }
-  th { background: #e8f3ec; font-size: 14px; text-transform: uppercase; letter-spacing: 1px; color: #4a6b5c; }
-  tr:nth-child(even) td { background: #f8faf9; }
-  tr.now td { background: #dcfce7; font-weight: 800; }
-  td.price { text-align: right; font-weight: 700; }
-  .tag { display: inline-block; font-size: 12px; font-weight: 800; padding: 2px 8px; border-radius: 999px; color: #fff; margin-left: 6px; vertical-align: 2px; }
-  .tag.g { background: #16a34a; } .tag.r { background: #dc2626; } .tag.a { background: #d97706; }
-  .calc { background: #fff; border-radius: 18px; padding: 18px; box-shadow: 0 4px 14px rgba(0,0,0,.07); }
-  .calc label { display: block; font-size: 16px; font-weight: 700; margin: 12px 0 6px; }
-  .calc select, .calc input { width: 100%; padding: 12px; font-size: 17px; border: 2px solid #cbd5e1; border-radius: 12px; background: #fff; }
-  .calc .result { font-size: 18px; margin-top: 14px; line-height: 1.6; }
-  .calc .result b { font-size: 22px; }
-  .tabs { display: flex; gap: 8px; margin: 20px 0 4px; }
-  .tabs button { flex: 1; padding: 13px; font-size: 17px; font-weight: 800; border: none; border-radius: 14px; background: #dcebe1; color: #14352a; cursor: pointer; }
-  .tabs button.active { background: #14352a; color: #fff; }
-  .note { font-size: 14px; color: #64748b; text-align: center; margin-top: 24px; line-height: 1.5; }
-  .error { background: #fef2f2; border: 2px solid #fecaca; color: #991b1b; border-radius: 14px; padding: 14px; font-size: 15px; margin: 12px 0; text-align: center; display: none; }
-  .appliances { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
-  .appliances .card { text-align: center; padding: 14px 8px; }
-  .appliances .emoji { font-size: 30px; }
-  .appliances .a-name { font-size: 15px; font-weight: 700; margin-top: 4px; }
-  .appliances .a-price { font-size: 15px; margin-top: 4px; }
+  .bar .fill { width: 100%; border-radius: 6px 6px 0 0; }
+  .bar .h { font-size: 10px; color: #9b7ecf; margin-top: 4px; font-weight: 700; }
+  .bar.now .fill { outline: 3px solid #4c1d95; }
+  .legend { display: flex; gap: 14px; justify-content: center; font-size: 14px; color: #7e5bb5; margin-top: 10px; flex-wrap: wrap; font-weight: 700; }
+  .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 4px; margin-right: 4px; vertical-align: -1px; }
+  table { width: 100%; background: #fff; border-radius: 22px; overflow: hidden; box-shadow: 0 8px 22px rgba(124,58,237,.12); border-collapse: collapse; font-size: 16px; }
+  td, th { padding: 11px 14px; text-align: left; }
+  th { background: linear-gradient(90deg, #ede9fe, #fce7f3); font-size: 13px; text-transform: uppercase; letter-spacing: 1px; color: #7c3aed; }
+  tr:nth-child(even) td { background: #faf7ff; }
+  tr.now td { background: #dcfce7; font-weight: 900; }
+  td.price { text-align: right; font-weight: 800; color: #3b0764; }
+  .tag { display: inline-block; font-size: 11px; font-weight: 900; padding: 3px 9px; border-radius: 999px; color: #fff; margin-left: 6px; vertical-align: 2px; letter-spacing: .5px; }
+  .tag.g { background: linear-gradient(135deg, #16a34a, #84cc16); }
+  .tag.r { background: linear-gradient(135deg, #e11d48, #f97316); }
+  .tag.a { background: linear-gradient(135deg, #7c3aed, #c026d3); }
+  .calc { background: linear-gradient(160deg, #fff, #f5f0ff); border-radius: 22px; padding: 20px; box-shadow: 0 8px 22px rgba(124,58,237,.12); }
+  .calc label { display: block; font-size: 16px; font-weight: 800; margin: 12px 0 6px; color: #4c1d95; }
+  .calc select, .calc input { width: 100%; padding: 13px; font-size: 17px; font-family: 'Nunito', sans-serif; font-weight: 700; border: 2px solid #ddd0f7; border-radius: 14px; background: #fff; color: #3b0764; }
+  .calc .result { font-size: 17px; margin-top: 16px; line-height: 1.8; background: #fff; border-radius: 14px; padding: 14px; box-shadow: inset 0 0 0 2px #ede9fe; }
+  .calc .result b { font-size: 21px; color: #7c3aed; }
+  .appliances { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+  .appliances .card { text-align: center; padding: 16px 8px; }
+  .appliances .card::before { background: linear-gradient(90deg, #7c3aed, #db2777); }
+  .appliances .emoji { font-size: 32px; }
+  .appliances .a-name { font-size: 15px; font-weight: 800; margin-top: 6px; color: #3b0764; }
+  .appliances .a-price { font-size: 15px; margin-top: 6px; color: #5b4a78; font-weight: 700; line-height: 1.6; }
+  .note { font-size: 14px; color: #9b7ecf; text-align: center; margin-top: 28px; line-height: 1.6; font-weight: 600; }
+  .error { background: #fff1f2; border: 2px solid #fecdd3; color: #9f1239; border-radius: 16px; padding: 14px; font-size: 15px; margin: 12px 0; text-align: center; display: none; font-weight: 700; }
+  .hearts { text-align: center; font-size: 13px; letter-spacing: 6px; color: #c4b5fd; margin-top: 6px; }
 </style>
 </head>
 <body>
@@ -77,6 +88,7 @@
     <h1>¿Cuándo cargo el coche?</h1>
     <p class="sub">El precio de la luz, hora a hora, para enchufar en el momento barato</p>
     <p class="date" id="dateLine"></p>
+    <div class="hearts">💜 💜 💜 💜 💜</div>
   </header>
 
   <div class="tabs">
@@ -106,23 +118,25 @@
 
   <h2>⏱️ El mejor y el peor rato</h2>
   <div class="window good">
-    <div class="w-title">✅ Mejor rato para cargar (3 horas seguidas)</div>
+    <div class="w-title">✅ Mejor rato para cargar · 3 horas seguidas</div>
     <div class="w-detail" id="bestWindow">—</div>
     <div class="w-price" id="bestWindowPrice"></div>
   </div>
   <div class="window bad">
-    <div class="w-title">⛔ Peor rato para cargar (3 horas seguidas)</div>
+    <div class="w-title">⛔ Peor rato para cargar · 3 horas seguidas</div>
     <div class="w-detail" id="worstWindow">—</div>
     <div class="w-price" id="worstWindowPrice"></div>
   </div>
 
   <h2>📊 Precio hora a hora</h2>
-  <div class="chart" id="chart"></div>
-  <div class="legend">
-    <span><i style="background:#16a34a"></i>Barata</span>
-    <span><i style="background:#eab308"></i>Normal</span>
-    <span><i style="background:#dc2626"></i>Cara</span>
-    <span><i style="background:#14352a"></i>Ahora</span>
+  <div class="chart">
+    <div class="chart-bars" id="chart"></div>
+    <div class="legend">
+      <span><i style="background:#16a34a"></i>Barata</span>
+      <span><i style="background:#eab308"></i>Normal</span>
+      <span><i style="background:#e11d48"></i>Cara</span>
+      <span><i style="background:#4c1d95"></i>Ahora</span>
+    </div>
   </div>
 
   <h2>🕐 Las 24 horas</h2>
@@ -243,7 +257,6 @@ function render() {
   const minH = prices.indexOf(minP), maxH = prices.indexOf(maxP);
   const avg = prices.reduce((a, b) => a + b, 0) / 24;
 
-  // Veredicto
   const v = document.getElementById("verdict");
   if (isToday) {
     const nowP = prices[nowHour];
@@ -279,11 +292,10 @@ function render() {
   document.getElementById("worstWindow").textContent = "De " + hourLabel(worst.start) + " a " + hourLabel((worst.start + 3) % 24) + " (3 horas seguidas)";
   document.getElementById("worstWindowPrice").textContent = "Media: " + eur(worst.avg);
 
-  // Gráfica
   const chart = document.getElementById("chart");
   chart.innerHTML = "";
   prices.forEach((p, h) => {
-    const frac = p <= minP + (maxP - minP) / 3 ? "#16a34a" : (p >= minP + 2 * (maxP - minP) / 3 ? "#dc2626" : "#eab308");
+    const frac = p <= minP + (maxP - minP) / 3 ? "#16a34a" : (p >= minP + 2 * (maxP - minP) / 3 ? "#e11d48" : "#eab308");
     const height = 12 + (p / maxP) * 78;
     const div = document.createElement("div");
     div.className = "bar" + (isToday && h === nowHour ? " now" : "");
@@ -291,7 +303,6 @@ function render() {
     chart.appendChild(div);
   });
 
-  // Tabla
   const body = document.getElementById("hoursBody");
   body.innerHTML = "";
   prices.forEach((p, h) => {
@@ -305,7 +316,6 @@ function render() {
     body.appendChild(tr);
   });
 
-  // Electrodomésticos
   const ap = document.getElementById("appliances");
   ap.innerHTML = "";
   APPLIANCES.forEach(a => {
